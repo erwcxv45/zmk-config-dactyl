@@ -23,6 +23,24 @@
 
 / {
     macros {
+        // Use the existing Hammerspoon Cmd+Shift+C binding on a solo release.
+        fn_lang: fn_lang {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            wait-ms = <0>;
+            tap-ms = <14>;
+            bindings = <&macro_tap>, <&macro_param_1to1>, <&kp MACRO_PLACEHOLDER>;
+        };
+
+        // One complete Ctrl+arrow per press, independent of the J/L hold duration.
+        fn_step: fn_step {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            wait-ms = <0>;
+            tap-ms = <32>;
+            bindings = <&macro_tap>, <&macro_param_1to1>, <&kp MACRO_PLACEHOLDER>;
+        };
+
         // Preserve the host Fn chord for Dock digits and other ordinary keys.
         // Never send an isolated F24 on layer entry or on layer exit.
         fn_key: fn_key {
@@ -101,14 +119,15 @@
     };
 
     behaviors {
-        // Only a solo release sends the existing layout-switch pulse.
-        // Another key immediately selects the hold layer, even during fast typing.
-        fn_ht: fn_ht {
+        // Arm the layer on physical down. An interruption commits to hold.
+        // On a solo tap, ZMK removes the layer before invoking the language pulse.
+        fn_now: fn_now {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "hold-preferred";
             tapping-term-ms = <260>;
-            bindings = <&mo>, <&kp>;
+            hold-while-undecided;
+            bindings = <&mo>, <&fn_lang>;
         };
 
         ht_tog: hold_tap_toggle {
@@ -212,7 +231,7 @@
 &none       &kp N1              &kp N2          &kp N3          &kp N4        &kp N5                                                                                                                                                                                                                                                                                                                        &kp N6          &kp N7         &kp N8          &kp N9             &kp N0                     &kp LGUI
 &kp TAB     &kp Q               &kp W           &kp E           &kp R         &kp T                                                                                                                                                                                                                                                                                                                         &kp Y           &kp U          &kp I           &kp O              &kp P                      &kp LEFT_BRACKET
 &to_mac_l1  &ht_tog BLUE_MAC A  &kp S           &kp D           &ht_f_mac 0 F &kp G                                                                                                                                                                                                                                                                                                                         &kp H           &ht_kp LCTRL J &ht_kp INSERT K &ht_f3_f24 0 L     &lt_kp MAC_ZONES SEMICOLON &kp SQT
-&fn_ht FN_MAC F24     &kp Z               &kp X           &kp C           &kp V         &kp B                                                                                                                                                                                                                                                                                                                         &kp N           &kp M          &kp COMMA       &ht_kp END DOT     &kp LALT                   &kp MINUS
+&fn_now FN_MAC LG(LS(C))     &kp Z               &kp X           &kp C           &kp V         &kp B                                                                                                                                                                                                                                                                                                                         &kp N           &kp M          &kp COMMA       &ht_kp END DOT     &kp LALT                   &kp MINUS
                                 &msc SCRL_DOWN  &msc SCRL_UP                                                                                                                                                                                                                                                                                                                                                                                                                      &kp LEFT_BRACKET           &kp RIGHT_BRACKET
                                                                               &kp LSHIFT                                                                                                                                                                                                                                                                                                                                                                                                                 &lt_long MAC_F_KEYS SLASH
                                                                                               &kp LGUI  &none  &kp ESCAPE  &kp SPACE
@@ -322,7 +341,7 @@
 &none       &kp F1              &kp F2          &kp F3          &kp F4        &kp F5                                                                                                                                                                                                                                                                                                                        &kp F6          &kp F7         &kp F8          &kp F9             &kp F10                    &kp LGUI
 &kp TAB     &kp Q               &kp W           &kp E           &kp R         &kp T                                                                                                                                                                                                                                                                                                                         &kp Y           &kp U          &kp I           &kp O              &kp P                      &kp LEFT_BRACKET
 &to_mac_l1  &ht_tog BLUE_MAC A  &kp S           &kp D           &ht_f_mac 0 F &kp G                                                                                                                                                                                                                                                                                                                         &kp H           &ht_kp LCTRL J &ht_kp INSERT K &ht_f3_f24 0 L     &lt_kp MAC_ZONES SEMICOLON &kp SQT
-&fn_ht FN_MAC_F F24     &kp Z               &kp X           &kp C           &kp V         &kp B                                                                                                                                                                                                                                                                                                                         &kp N           &kp M          &kp COMMA       &ht_kp END DOT     &kp LALT                   &kp MINUS
+&fn_now FN_MAC_F LG(LS(C))     &kp Z               &kp X           &kp C           &kp V         &kp B                                                                                                                                                                                                                                                                                                                         &kp N           &kp M          &kp COMMA       &ht_kp END DOT     &kp LALT                   &kp MINUS
                                 &msc SCRL_DOWN  &msc SCRL_UP                                                                                                                                                                                                                                                                                                                                                                                                                      &kp LEFT_BRACKET           &kp RIGHT_BRACKET
                                                                               &kp LSHIFT                                                                                                                                                                                                                                                                                                                                                                                                                 &trans
                                                                                               &trans    &none  &kp ESCAPE  &kp SPACE
@@ -348,8 +367,8 @@
         fn_mac_layer {
             bindings = <
                 &trans &fn_key N1 &fn_key N2 &fn_key N3 &fn_key N4 &fn_key N5 &fn_key N6 &fn_key N7 &fn_key N8 &fn_key N9 &fn_key N0 &trans
-                &fn_key TAB &fn_key Q &fn_key W &fn_key E &fn_key R &fn_key T &fn_key Y &fn_key U &kp LC(UP_ARROW) &fn_key O &fn_key P &fn_key LEFT_BRACKET
-                &trans &fn_key A &fn_key S &fn_key D &fn_key F &fn_key G &fn_key H &kp LC(LEFT_ARROW) &fn_key K &kp LC(RIGHT_ARROW) &fn_key SEMICOLON &fn_key SQT
+                &fn_key TAB &fn_key Q &fn_key W &fn_key E &fn_key R &fn_key T &fn_key Y &fn_key U &fn_step LC(UP_ARROW) &fn_key O &fn_key P &fn_key LEFT_BRACKET
+                &trans &fn_key A &fn_key S &fn_key D &fn_key F &fn_key G &fn_key H &fn_step LC(LEFT_ARROW) &fn_key K &fn_step LC(RIGHT_ARROW) &fn_key SEMICOLON &fn_key SQT
                 &trans &fn_key Z &fn_key X &fn_key C &fn_key V &fn_key B &fn_key N &fn_key M &fn_key COMMA &fn_key DOT &trans &fn_key MINUS
                 &trans &trans &fn_key LEFT_BRACKET &fn_key RIGHT_BRACKET
                 &trans &fn_key SLASH
@@ -361,8 +380,8 @@
         fn_mac_f_layer {
             bindings = <
                 &trans &fn_key F1 &fn_key F2 &fn_key F3 &fn_key F4 &fn_key F5 &fn_key F6 &fn_key F7 &fn_key F8 &fn_key F9 &fn_key F10 &trans
-                &fn_key TAB &fn_key Q &fn_key W &fn_key E &fn_key R &fn_key T &fn_key Y &fn_key U &kp LC(UP_ARROW) &fn_key O &fn_key P &fn_key LEFT_BRACKET
-                &trans &fn_key A &fn_key S &fn_key D &fn_key F &fn_key G &fn_key H &kp LC(LEFT_ARROW) &fn_key K &kp LC(RIGHT_ARROW) &fn_key SEMICOLON &fn_key SQT
+                &fn_key TAB &fn_key Q &fn_key W &fn_key E &fn_key R &fn_key T &fn_key Y &fn_key U &fn_step LC(UP_ARROW) &fn_key O &fn_key P &fn_key LEFT_BRACKET
+                &trans &fn_key A &fn_key S &fn_key D &fn_key F &fn_key G &fn_key H &fn_step LC(LEFT_ARROW) &fn_key K &fn_step LC(RIGHT_ARROW) &fn_key SEMICOLON &fn_key SQT
                 &trans &fn_key Z &fn_key X &fn_key C &fn_key V &fn_key B &fn_key N &fn_key M &fn_key COMMA &fn_key DOT &trans &fn_key MINUS
                 &trans &trans &fn_key LEFT_BRACKET &fn_key RIGHT_BRACKET
                 &trans &fn_key SLASH
